@@ -389,3 +389,40 @@ def test_fetch_from_url_github_with_branch(tmp_path):
         fetch_from_url("https://github.com/owner/repo/tree/dev", dest)
 
     assert (dest / "README.md").read_text() == "# Dev"
+
+
+def test_fetch_from_url_github_branch_option_overrides_default(tmp_path, monkeypatch):
+    """package install passes --branch to fetch_from_url for GitHub repo URLs."""
+    downloaded: list[str] = []
+
+    def fake_download(url, dest):
+        downloaded.append(url)
+        archive = _make_zip({"repo-main/SKILL.md": b"---\nname: demo\n---\n# Demo\n"})
+        Path(dest).write_bytes(archive.read_bytes())
+
+    monkeypatch.setattr("agentmesh.services.remote_fetcher._download_file", fake_download)
+
+    dest = tmp_path / "out"
+    result = fetch_from_url("https://github.com/owner/repo", dest, branch="dev")
+
+    assert result == dest
+    assert downloaded == ["https://github.com/owner/repo/archive/refs/heads/dev.zip"]
+    assert (dest / "SKILL.md").exists()
+
+
+def test_fetch_from_url_direct_archive_ignores_branch_option(tmp_path, monkeypatch):
+    """--branch only applies to GitHub repository URLs, not direct archives."""
+    downloaded: list[str] = []
+
+    def fake_download(url, dest):
+        downloaded.append(url)
+        archive = _make_zip({"SKILL.md": b"---\nname: demo\n---\n# Demo\n"})
+        Path(dest).write_bytes(archive.read_bytes())
+
+    monkeypatch.setattr("agentmesh.services.remote_fetcher._download_file", fake_download)
+
+    dest = tmp_path / "out"
+    fetch_from_url("https://example.com/pkg.zip", dest, branch="dev")
+
+    assert downloaded == ["https://example.com/pkg.zip"]
+    assert (dest / "SKILL.md").exists()

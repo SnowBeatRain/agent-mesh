@@ -150,7 +150,7 @@ am overview --registry .tmp-agentmesh
 am doctor --registry .tmp-agentmesh
 am agents list --json
 am skills scan --registry .tmp-agentmesh --agent all --json
-am skills import hermes --registry .tmp-agentmesh
+am skills import --from agent:hermes --registry .tmp-agentmesh --apply
 am skills list --registry .tmp-agentmesh
 am audit all --registry .tmp-agentmesh
 am skills sync --registry .tmp-agentmesh --to hermes,openclaw,codex --dry-run
@@ -233,7 +233,7 @@ all
 ### 导入
 
 ```bash
-am skills import hermes --registry .tmp-agentmesh
+am skills import --from agent:hermes --registry .tmp-agentmesh --apply
 am skills import openclaw --registry .tmp-agentmesh
 am skills import codex --registry .tmp-agentmesh
 am skills import all --registry .tmp-agentmesh
@@ -242,7 +242,7 @@ am skills import all --registry .tmp-agentmesh
 导入会写入：
 
 ```text
-<registry>/registry/assets/skills/<name>/
+<registry>/skills/<name>/
 ```
 
 典型文件：
@@ -258,7 +258,9 @@ templates/
 assets/
 ```
 
-Codex `.system` 受保护，不会被扫描、导入或写入。
+Codex `.system` 受保护，不会被扫描、导入或写入。`skills import --from agent:<agent> --json` 默认仍是 dry-run，返回 `agentmesh.skills-import/v1` envelope；只有显式传入 `--apply` 才写入 registry。
+
+未知 `skills scan --agent <name> --json` 会返回 `agentmesh.skills-scan/v1` error envelope，并在 `data.supported_agents` 中列出支持的 agent，不输出 traceback。
 
 ### 查看列表
 
@@ -266,6 +268,7 @@ Codex `.system` 受保护，不会被扫描、导入或写入。
 am skills list --registry .tmp-agentmesh
 am skills list --registry .tmp-agentmesh --json
 am skills list --registry .tmp-agentmesh --duplicates
+am skills list --registry .tmp-agentmesh --duplicates --json
 am skills list --registry .tmp-agentmesh --conflicts --target hermes
 ```
 
@@ -288,7 +291,7 @@ am skills reindex --registry .tmp-agentmesh --json
 输出文件：
 
 ```text
-<registry>/registry/index/skills.json
+<registry>/index/skills.json
 ```
 
 CLI JSON envelope：
@@ -522,7 +525,7 @@ am package install my-skill --registry .tmp-agentmesh --resolve-deps
 **从远端 URL 安装：**
 
 ```bash
-# GitHub 仓库（自动转 clone 或 ZIP 下载）
+# GitHub 仓库（下载仓库 archive）
 am package install https://github.com/user/skill --registry .tmp-agentmesh --yes
 
 # 指定分支
@@ -541,9 +544,8 @@ am package install github.com/user/skill --registry .tmp-agentmesh --yes
 - `--resolve-deps` 自动解析并安装依赖。
 - `--force` 覆盖 registry 中已有的同名 skill。
 - 内容相同时自动跳过，避免重复写入。
-- **远端安装**：支持 GitHub URL（自动转换 clone/ZIP）、直接 ZIP/tar.gz URL。
-- GitHub URL 会自动尝试 `git clone`（浅克隆），失败后降级为 ZIP 下载。
-- `--branch` 指定 Git 分支（默认 `main`）。
+- **远端安装**：支持 GitHub 仓库 URL（下载仓库 archive）、直接 ZIP/tar.gz URL；远端内容必须是 AgentMesh package 或包含 `skills/<name>/SKILL.md` / `SKILL.md` 的可导入 skill 布局。
+- `--branch` 指定 GitHub 仓库分支（默认 `main`）；直接 ZIP/tar.gz URL 会忽略该参数。
 - `--yes` 跳过交互确认，适用于脚本和自动化场景。
 - 下载内容包含安全校验：路径穿越防护、zip bomb 检测。
 
@@ -1172,7 +1174,7 @@ am agents list --json
 
 # skills 核心链路
 am skills scan --registry .tmp-agentmesh --agent all --json
-am skills import hermes --registry .tmp-agentmesh
+am skills import --from agent:hermes --registry .tmp-agentmesh --apply
 am skills list --registry .tmp-agentmesh
 am skills show demo-skill --registry .tmp-agentmesh
 am skills reindex --registry .tmp-agentmesh --json

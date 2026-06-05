@@ -47,7 +47,8 @@ am agents contract --json
 ```bash
 am skills scan --registry .tmp-agentmesh --agent all
 am skills scan --registry .tmp-agentmesh --agent hermes --json
-am skills import hermes --registry .tmp-agentmesh
+am skills import --from agent:hermes --registry .tmp-agentmesh --apply
+am skills import --from agent:hermes --registry .tmp-agentmesh --json
 ```
 
 `--agent` / `import` 的 agent 参数当前支持：
@@ -60,10 +61,10 @@ claude-code
 all
 ```
 
-扫描阶段不写 registry 或目标 runtime。导入阶段写入中立 registry：
+扫描阶段不写 registry 或目标 runtime；未知 `--agent` 在 `--json` 模式下返回 `agentmesh.skills-scan/v1` error envelope，而不是 Python traceback。导入阶段写入中立 registry：
 
 ```text
-<registry>/registry/assets/skills/<name>/
+<registry>/skills/<name>/
 ```
 
 导入后会生成或保留：
@@ -85,7 +86,7 @@ am skills reindex --registry .tmp-agentmesh --json
 am skills diff demo-skill --registry .tmp-agentmesh --target hermes
 ```
 
-当前 `--duplicates` 是基础实现，主要基于 manifest description 找疑似重复候选。`skills reindex --json` 会重建 `<registry>/registry/index/skills.json`，输出 `agentmesh.skills-reindex/v1` envelope，内部 index schema 为 `agentmesh.registry-skills-index/v1`。
+当前 `--duplicates` 是基础实现，主要基于 manifest description 找疑似重复候选。`skills reindex --json` 会重建 `<registry>/index/skills.json`，输出 `agentmesh.skills-reindex/v1` envelope，内部 index schema 为 `agentmesh.registry-skills-index/v1`。
 
 当前 `skills diff` 支持 registry skill 与目标 runtime skill 的目录级差异判断：
 
@@ -406,7 +407,7 @@ am package list --registry .tmp-agentmesh --json
 说明：
 
 - `package publish` 将 registry 中的 skill 发布为本地 package。版本号需为 semver 格式。`--force` 覆盖已存在的同版本。JSON 使用 `agentmesh.package-publish/v1` envelope。
-- `package install` 从本地 package registry 或远端 URL 安装 skill。可选指定版本号，默认安装最新版本。`--force` 覆盖已有同名 skill。`--resolve-deps` 自动解析依赖。支持 GitHub URL（自动 clone/ZIP）、直接 ZIP/tar.gz URL。`--branch` 指定 Git 分支。`--yes` 跳过确认。JSON 使用 `agentmesh.package-install/v1` envelope。已安装且内容相同时 action 为 `skip`。
+- `package install` 从本地 package registry 或远端 URL 安装 skill。可选指定版本号，默认安装最新版本。`--force` 覆盖已有同名 skill。`--resolve-deps` 自动解析依赖。支持 GitHub 仓库 URL（下载仓库 archive）、直接 ZIP/tar.gz URL。远端内容必须是 AgentMesh package 或包含 `skills/<name>/SKILL.md` / `SKILL.md` 的可导入 skill 布局。`--branch` 仅适用于 GitHub 仓库 URL；直接归档 URL 会忽略该参数。`--yes` 跳过确认。JSON 使用 `agentmesh.package-install/v1` envelope。已安装且内容相同时 action 为 `skip`。
 - `package uninstall` 从 registry 卸载指定 skill。JSON 使用 `agentmesh.package-uninstall/v1` envelope。
 - `package list` 列出本地 package registry 中所有已发布的 package，包括 name、latest 版本和所有可用版本。JSON 使用 `agentmesh.package-list/v1` envelope。
 - 远端下载包含安全校验：路径穿越防护、zip bomb 检测。
