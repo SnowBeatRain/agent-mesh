@@ -60,7 +60,7 @@ am overview --registry .tmp-agentmesh
 am doctor --registry .tmp-agentmesh
 am agents list --json
 am skills scan --registry .tmp-agentmesh --agent all --json
-am skills import hermes --registry .tmp-agentmesh
+am skills import --from agent:hermes --registry .tmp-agentmesh --apply
 am skills list --registry .tmp-agentmesh
 am audit all --registry .tmp-agentmesh
 am skills sync --registry .tmp-agentmesh --to hermes,openclaw,codex --dry-run
@@ -74,7 +74,7 @@ am skills sync --registry .tmp-agentmesh --to hermes,openclaw,codex --dry-run
 
 ```bash
 am skills scan --registry .tmp-agentmesh --agent all --json
-am skills import hermes --registry .tmp-agentmesh
+am skills import --from agent:hermes --registry .tmp-agentmesh --apply
 am skills list --registry .tmp-agentmesh
 am skills show demo-skill --registry .tmp-agentmesh --json
 am skills rename old-name new-name --json

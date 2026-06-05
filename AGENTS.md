@@ -136,7 +136,7 @@ CLI (Typer) → Services → Engine → Models
 
 ### 核心组件
 - **Adapters** — 按 Agent runtime 实现 detect/scan/import/export/validate。
-- **Registry** — `~/.agentmesh/registry/assets/skills/<name>/`。
+- **Registry** — `~/.agentmesh/skills/<name>/`。
 - **SyncService** — 生成同步计划,带备份执行。
 - **AuditEngine** — 静态检查:secrets、危险脚本、平台引用、license。
 - **LockManager** — 记录 hash 检测 target drift,防止静默覆盖。

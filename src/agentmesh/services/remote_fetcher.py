@@ -43,7 +43,7 @@ def _is_archive_url(url: str) -> bool:
     )
 
 
-def _convert_github_url(url: str) -> str | None:
+def _convert_github_url(url: str, branch: str | None = None) -> str | None:
     """尝试将 GitHub 仓库 URL 转换为 archive 下载 URL。
 
     返回转换后的 URL，若非 GitHub 仓库 URL 则返回 None。
@@ -53,8 +53,8 @@ def _convert_github_url(url: str) -> str | None:
         return None
     owner = m.group("owner")
     repo = m.group("repo")
-    branch = m.group("branch") or "main"
-    return f"https://github.com/{owner}/{repo}/archive/refs/heads/{branch}.zip"
+    resolved_branch = branch or m.group("branch") or "main"
+    return f"https://github.com/{owner}/{repo}/archive/refs/heads/{resolved_branch}.zip"
 
 
 def _download_file(url: str, dest: Path) -> None:
@@ -170,7 +170,7 @@ def _check_zip_safety(names: list[str]) -> None:
             raise RemoteFetchError(f"unsafe zip path: {name}")
 
 
-def fetch_from_url(url: str, dest_dir: Path) -> Path:
+def fetch_from_url(url: str, dest_dir: Path, *, branch: str | None = None) -> Path:
     """从远端 URL 下载 package 到目标目录。
 
     参数：
@@ -194,7 +194,7 @@ def fetch_from_url(url: str, dest_dir: Path) -> Path:
     if _is_archive_url(url):
         download_url = url
     else:
-        converted = _convert_github_url(url)
+        converted = _convert_github_url(url, branch=branch)
         if converted is not None:
             download_url = converted
         else:
